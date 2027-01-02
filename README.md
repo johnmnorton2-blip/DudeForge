@@ -1,5 +1,9 @@
 # DudeForge
 
+<img src="docs/assets/weird-cheats.jpg" alt="Weird Cheats mascot" width="120" align="right" />
+
+A project by **Weird Cheats** — custom game trainers and save editors.
+
 **Forge stronger dudes. Not bigger hordes.**
 
 A customizable Windows desktop companion for *How Many Dudes?*, designed for ordinary offline single-player runs.
@@ -68,7 +72,7 @@ See [the included manual](src/DudeForge/README.txt) for recovery, detailed scali
 ## Feedback and support
 
 - [Report a bug or suggest a feature](https://github.com/johnmnorton2-blip/DudeForge/issues/new/choose). Include your version, steps to reproduce and sanitized diagnostics.
-- [Visit the project website's support section](https://johnmnorton2-blip.github.io/DudeForge/#support) for the optional Buy Me a Coffee link, when configured. Downloads remain free.
+- [☕ Buy Weird Cheats a coffee](https://buymeacoffee.com/johnmnortoh). Optional tips support future projects, including the upcoming GTA save editor. Downloads remain free.
 
 DudeForge is independent and unaffiliated with the game developer. Contains no game executable, game assets, private saves or Steam bypass. Use only with your own game in ordinary offline single-player runs, not Daily Dude or leaderboard runs.
 
