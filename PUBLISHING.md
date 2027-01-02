@@ -1,46 +1,47 @@
-# Publish DudeForge on GitHub
+# Update DudeForge on GitHub
 
-This repository is ready for a first upload. Neither a GitHub repository nor a donation account has been created for you.
+The existing repository is https://github.com/johnmnorton2-blip/DudeForge.
 
-## 1. Create your GitHub repository
+This bundle contains an upload-ready **v0.6.0 beta update**. It does not contain the game or private saves. It does not automatically publish changes.
 
-1. Go to https://github.com/join and sign in or create a free account.
-2. Visit https://github.com/new and name your repository **DudeForge**.
-3. Choose **Public** if you intend anyone to download and browse it. Leave initialization options unchecked; this package already includes a README. Click **Create repository**.
-4. Extract the repository ZIP. On the empty repository page choose the link to upload an existing file (or **Add file → Upload files**). Upload the contents of the extracted folder, preserving the `docs/`, `src/` and `.github/` directories. Commit the files to the default branch, usually `main`. GitHub Desktop is another option if folder upload is inconvenient.
-5. Decide whether and under what terms others may copy or modify your source. No license has been assigned on your behalf.
+## 1. Update the existing repository
 
-## 2. Set up your optional coffee link
+1. Extract the GitHub update ZIP. The extracted folder contains `README.md`, `CHANGELOG.md`, `CODE-GUIDE.md`, this guide, `.editorconfig`, `.github/`, `docs/`, and `src/`.
+2. Open the existing GitHub repository, select **Code** and confirm the default branch.
+3. Select **Add file → Upload files**. Upload the **contents** of the extracted folder, not its outer folder or the outer ZIP. Preserve subdirectories. GitHub Desktop is an alternative for copying the update over a local clone and committing it.
+4. Review the pending changes and preserve any existing license, donation links, custom README content and other files. The update intentionally omits `docs/config.js` so existing donation settings are not overwritten. Do not delete existing files that are absent from this update bundle.
+5. Commit with a message such as `Release v0.6.0 beta - individual combat stats`.
 
-1. Go to https://buymeacoffee.com/ and set up your own creator account.
-2. Choose a creator username, verify your email and complete your profile.
-3. Connect the payout account following Buy Me a Coffee's Stripe onboarding prompts. Provide payout details privately to the service—not in your repository or to visitors. Your page may remain hidden until the payout setup is completed.
-4. Copy your actual creator-page URL, for example `https://buymeacoffee.com/YOUR-COFFEE-NAME`.
-5. Edit `docs/config.js` in the GitHub repository (or before uploading) to set the two addresses. Replace the example values with your real URLs:
+## 2. Coffee and feedback links
 
-```js
-window.DUDEFORGE_CONFIG = {
-  repository: "https://github.com/YOUR-GITHUB-NAME/DudeForge",
-  coffee: "https://buymeacoffee.com/YOUR-COFFEE-NAME"
-};
-```
+The support link is website-only. It is not part of the desktop app or its release ZIP. If you already configured `docs/config.js` and/or `.github/FUNDING.yml`, keep them. The site already has the correct repository and issue links as defaults.
 
-6. Commit the change. The website's **Buy me a coffee** button automatically activates and directs visitors to your verified creator page. The **Suggest a feature** button opens GitHub Issues after the repository URL is set.
-7. Optional: add the real coffee link to the README or enable GitHub's Sponsor button with a `.github/FUNDING.yml` file containing `custom: ["https://buymeacoffee.com/YOUR-COFFEE-NAME"]`.
-8. Visitors can choose whether to give a tip. Downloads remain free and no payment is required. Buy Me a Coffee handles the payments and payout process; review its current fees, terms and payout requirements.
+If you have not configured your coffee link:
 
-## 3. Turn on GitHub Pages
+1. Set up your creator page at https://buymeacoffee.com/; complete its payout onboarding privately.
+2. Copy your actual public creator-page URL.
+3. Copy `docs/config.example.js` to `docs/config.js` and set `coffee` to that exact URL. If config.js already exists, edit only the coffee value.
+4. Commit the configuration. The website's **Buy me a coffee** button will activate.
+5. Optional: configure GitHub's Sponsor button with a `.github/FUNDING.yml` containing your verified creator-page URL, or add the URL directly to your README.
 
-1. In your GitHub repo select **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Choose branch **main**, folder **/docs**, then **Save**.
-4. After deployment, open the URL shown in Pages settings, normally
-   `https://YOUR-GITHUB-NAME.github.io/DudeForge/`.
-5. Check the download, source, suggestions and coffee links. Do not announce a release until you test the Windows app and the payment destination is correct.
+Visitors may optionally tip; downloads remain free. Do not put credentials, bank details or payout details in the repository. The support button remains inactive until a valid public creator URL is configured.
 
-## 4. Make a release
+## 3. GitHub Pages
 
-The site already links to the ZIP in `docs/downloads/`. For a formal GitHub release, use **Releases → Draft a new release**, tag it `v0.4.0-beta`, add the release ZIP and notes from CHANGELOG.md, mark it pre-release, and publish when ready. Do not upload any original game files or private saves.
+If Pages is already active, committing the update should deploy the new site. If not, choose **Settings → Pages → Deploy from a branch**, select the default branch and **/docs**, and save. The site's expected URL is https://johnmnorton2-blip.github.io/DudeForge/; check Pages settings for the actual deployment address.
+
+Check the updated download and SHA-256 links, source link, issue link and coffee destination.
+
+## 4. Make the beta release
+
+1. Open https://github.com/johnmnorton2-blip/DudeForge/releases/new.
+2. Use tag `v0.6.0-beta` targeting the release commit.
+3. Name the release `DudeForge v0.6.0 Beta — Individual Stats`.
+4. Attach **docs/downloads/DudeForge-0.6.0-beta.zip** (the small user download, not the GitHub update ZIP).
+5. Attach `docs/downloads/SHA256SUMS.txt` if desired. Use the 0.6.0 entry in CHANGELOG.md for release notes.
+6. Mark the release as a pre-release because comprehensive Windows testing remains pending. Publish when ready.
+
+The included download is already linked from the README and Pages site. Do not distribute the original game, its files, or personal saves.
 
 ## Official help
 

@@ -411,3 +411,74 @@ footer {
         font-size: 22px;
     }
 }
+
+/* Master slider and individual-stat illustration (not a live game control). */
+.master-preview, .range-labels, .stat-preview > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.master-preview {
+    margin-top: 8px;
+}
+
+.master-preview .big {
+    font-size: 36px;
+    line-height: 1.2;
+}
+
+.master-preview > span, .range-labels, .stat-preview-head {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.slider-preview {
+    position: relative;
+    height: 5px;
+    margin: 9px 4px;
+    background: var(--edge);
+    border-radius: 4px;
+}
+
+.slider-preview span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 22.22%;
+    background: var(--blue);
+    border-radius: 4px;
+}
+
+.slider-preview span::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -5px;
+    width: 12px;
+    height: 12px;
+    background: var(--blue);
+    border-radius: 50%;
+    transform: translateY(-50%);
+}
+
+.stat-preview {
+    border-top: 1px solid var(--edge);
+    margin-top: 10px;
+    padding: 9px 0;
+    font-size: 12px;
+}
+
+.stat-preview > div {
+    padding: 3px 0;
+}
+
+.stat-preview-head b {
+    color: var(--text);
+    font-size: 12px;
+}
+
+.stat-preview strong {
+    color: var(--blue);
+    font-weight: 600;
+}

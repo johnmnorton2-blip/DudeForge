@@ -20,7 +20,8 @@ namespace DudeForge
     {
         public int Mode = 0, Fixed = 10, Min = 1, Max = 100, Interval = 45, Bg = 100, Card = 100, Scale = 100;
         public int CashMultiplier = 10;
-        public int Damage = 10, Durability = 5, AttackSpeed = 1, Healing = 1;
+        public int CombatMultiplier = 1;
+        public readonly CombatProfile Combat = new CombatProfile();
         public bool Performance = true, CombatEnabled = true;
         public bool CashEnabled = false;
         public bool Enabled = true, Backup = true, Top = false, Stats = true;
@@ -63,10 +64,10 @@ namespace DudeForge
             p.Interval = Read(d, "seconds", 45, 1, 3600);
             p.Performance = Read(d, "performance", 1, 0, 1) == 1;
             p.CombatEnabled = Read(d, "combatEnabled", 1, 0, 1) == 1;
-            p.Damage = Read(d, "damage", 10, 1, 1000);
-            p.Durability = Read(d, "durability", 5, 1, 1000);
-            p.AttackSpeed = Read(d, "attackSpeed", 1, 1, 10);
-            p.Healing = Read(d, "healing", 1, 1, 100);
+            // Do not migrate old individual values into a much stronger master boost.
+            p.CombatMultiplier = Read(d, "combatMultiplier", 1, 1, 10);
+            foreach (int stat in CombatProfile.StatIds)
+                p.Combat.SetOverride(stat, Read(d, "combatStat" + stat, 0, 0, CombatProfile.Cap(stat)));
             p.CashEnabled = Read(d, "cashEnabled", 0, 0, 1) == 1;
             p.CashMultiplier = Read(d, "cashMultiplier", 10, 1, 1000);
             p.Enabled = Read(d, "enabled", 1, 0, 1) == 1;
@@ -107,15 +108,12 @@ namespace DudeForge
         public void Save()
         {
             Directory.CreateDirectory(Home);
-            File.WriteAllLines(PathName, new string[]
+            List<string> lines = new List<string>(new string[]
             {
                 "uiVersion=4",
                 "performance=" + B(Performance),
                 "combatEnabled=" + B(CombatEnabled),
-                "damage=" + Damage,
-                "durability=" + Durability,
-                "attackSpeed=" + AttackSpeed,
-                "healing=" + Healing,
+                "combatMultiplier=" + CombatMultiplier,
                 "cashEnabled=" + B(CashEnabled),
                 "cashMultiplier=" + CashMultiplier,
                 "mode=" + Mode,
@@ -139,6 +137,9 @@ namespace DudeForge
                 "settingsWidth=" + D(SettingsWidth),
                 "settingsHeight=" + D(SettingsHeight)
             });
+            foreach (int stat in CombatProfile.StatIds)
+                lines.Add("combatStat" + stat + "=" + Combat.GetOverride(stat));
+            File.WriteAllLines(PathName, lines.ToArray());
         }
 
     }
@@ -247,10 +248,15 @@ namespace DudeForge
         readonly Random rng = new Random();
         HookSession session;
         CashSession cashSession;
-        readonly CombatSession[] combatSessions = new CombatSession[5];
-        readonly uint?[] writtenCombat = new uint?[5];
+        readonly CombatSession[] combatSessions = new CombatSession[CombatSession.Names.Length];
+        readonly uint?[] writtenCombat = new uint?[CombatSession.Names.Length];
+        readonly bool[] observedCombat = new bool[CombatSession.Names.Length];
+        bool combatPending;
+        double combatApplyAfter, combatPollAfter;
+        string combatObservation = "";
         string combatError = "";
         uint? writtenCash;
+        double reportedCashCredits;
         string cashError = "";
         double nextRoll, oldScale = 1;
         int currentRoll = 10;
@@ -421,8 +427,6 @@ namespace DudeForge
             Toggle(main, "Performance", delegate(bool v)
             {
                 pref.Performance = v;
-                if (v)
-                    pref.CombatEnabled = true;
                 SyncCombat();
                 Roll();
                 SendConfig();
@@ -432,40 +436,55 @@ namespace DudeForge
             Toggle(main, "CombatEnabled", delegate(bool v)
             {
                 pref.CombatEnabled = v;
+                combatPending = false;
                 SyncCombat();
                 SendConfig();
                 SendCombat(true);
                 Changed();
             });
-            Click(settings, "ApplyCombat", ApplyCombat);
-            Click(settings, "Recommended", delegate
+            F<Slider>(main, "CombatMultiplierSlider").ValueChanged += delegate
             {
-                pref.Damage = 10;
-                pref.Durability = 5;
-                pref.AttackSpeed = 1;
-                pref.Healing = 1;
-                pref.CombatEnabled = true;
-                pref.Performance = true;
+                if (syncing || initializing)
+                    return;
+                pref.CombatMultiplier = (int)Math.Round(F<Slider>(main, "CombatMultiplierSlider").Value);
                 SyncCombat();
-                SendConfig();
-                bool ok = SendCombat(true);
-                Changed();
-                Notify(ok ? "Recommended performance settings saved." : "Combat hook error. See diagnostics.");
-            });
-            foreach (string n in new string[]
-            {
-                "DamageValue",
-                "DurabilityValue",
-                "SpeedValue",
-                "HealingValue"
-            }) F<TextBox>(settings, n).KeyDown += delegate(object sender, KeyEventArgs e)
-            {
-                if (e.Key == Key.Enter)
-                {
-                    ApplyCombat();
-                    e.Handled = true;
-                }
+                QueueCombat();
             };
+            foreach (int id in CombatProfile.StatIds)
+            {
+                int stat = id;
+                Toggle(settings, "StatOverride" + stat, delegate(bool enabled)
+                {
+                    pref.Combat.SetOverride(stat, enabled ? pref.Combat.Effective(stat, pref.CombatMultiplier) : 0);
+                    SyncCombat();
+                    QueueCombat();
+                });
+                F<Slider>(settings, "StatSlider" + stat).ValueChanged += delegate
+                {
+                    if (syncing || initializing || pref.Combat.GetOverride(stat) == 0)
+                        return;
+                    pref.Combat.SetOverride(stat, (int)Math.Round(F<Slider>(settings, "StatSlider" + stat).Value));
+                    SyncCombat();
+                    QueueCombat();
+                };
+            }
+            Click(settings, "FollowMaster", delegate
+            {
+                pref.Combat.Reset();
+                SyncCombat();
+                QueueCombat();
+            });
+            Click(settings, "ResetCombat", delegate
+            {
+                pref.CombatMultiplier = 1;
+                pref.Combat.Reset();
+                SyncCombat();
+                combatPending = false;
+                bool resetOk = SendCombat(true);
+                Changed();
+                if (resetOk)
+                    Notify("All combat settings reset to 1×; cached stats reset on refresh/restart.");
+            });
             F<TextBox>(settings, "CashValue").KeyDown += delegate(object sender, KeyEventArgs e)
             {
                 if (e.Key == Key.Enter)
@@ -657,7 +676,7 @@ namespace DudeForge
             Appearance(false);
             Roll();
             Refresh();
-            Log("DudeForge 0.4.0 • Performance mode and silent launcher");
+            Log("DudeForge 0.6.0 • Individual combat controls");
             Log("Supported executable SHA-256: " + HookSession.ExpectedHash);
             Log("Use an ordinary offline single-player run.");
             timer.Interval = TimeSpan.FromMilliseconds(250);
@@ -818,66 +837,63 @@ namespace DudeForge
             syncing = true;
             F<CheckBox>(main, "Performance").IsChecked = pref.Performance;
             F<CheckBox>(main, "CombatEnabled").IsChecked = pref.CombatEnabled;
-            F<TextBox>(settings, "DamageValue").Text = pref.Damage.ToString();
-            F<TextBox>(settings, "DurabilityValue").Text = pref.Durability.ToString();
-            F<TextBox>(settings, "SpeedValue").Text = pref.AttackSpeed.ToString();
-            F<TextBox>(settings, "HealingValue").Text = pref.Healing.ToString();
+            F<Slider>(main, "CombatMultiplierSlider").Value = pref.CombatMultiplier;
+            F<TextBlock>(main, "CombatMultiplierValue").Text = pref.CombatMultiplier + "×";
+            foreach (int stat in CombatProfile.StatIds)
+            {
+                bool custom = pref.Combat.GetOverride(stat) != 0;
+                int value = pref.Combat.Effective(stat, pref.CombatMultiplier);
+                F<CheckBox>(settings, "StatOverride" + stat).IsChecked = custom;
+                Slider slider = F<Slider>(settings, "StatSlider" + stat);
+                slider.IsEnabled = custom;
+                slider.Opacity = custom ? 1 : .55;
+                slider.Value = value;
+                F<TextBlock>(settings, "StatValue" + stat).Text = value + "×";
+            }
+            F<TextBlock>(settings, "CustomSummary").Text = "31 controls · " + pref.Combat.CustomCount() +
+                " overridden · master " + pref.CombatMultiplier + "×";
             syncing = false;
         }
 
-        void ApplyCombat()
+        void QueueCombat()
         {
-            int damage, durability, speed, healing;
-            if (!Integer(F<TextBox>(settings, "DamageValue"), 1, 1000, out damage)
-                || !Integer(F<TextBox>(settings, "DurabilityValue"), 1, 1000, out durability)
-                || !Integer(F<TextBox>(settings, "SpeedValue"), 1, 10, out speed) || !Integer(F<TextBox>(settings, "HealingValue"), 1, 100, out healing))
-            {
-                Notify("Enter whole numbers in the ranges shown.");
-                return;
-            }
-            pref.Damage = damage;
-            pref.Durability = durability;
-            pref.AttackSpeed = speed;
-            pref.Healing = healing;
-            pref.CombatEnabled = true;
-            SyncCombat();
-            bool ok = SendCombat(true);
+            // Coalesce slider moves before writing configuration to the game.
+            combatPending = true;
+            combatApplyAfter = clock.Elapsed.TotalSeconds + .3;
             Changed();
-            Notify(ok ? "Combat settings saved; apply on the next stat refresh." : "Combat hook error. See diagnostics.");
         }
 
         bool SendCombat(bool allowAttach)
         {
             if (session == null || !session.Alive)
                 return true;
-            uint[] values = pref.CombatEnabled ? new uint[]
-            {
-                (uint)pref.Damage, (uint)pref.Durability, (uint)pref.AttackSpeed, (uint)pref.Healing,
-                (uint)pref.AttackSpeed
-            }
-            : new uint[]
-            {
-                1, 1, 1, 1, 1
-            };
             try
             {
-                // Verify and install the five call sites at normal settings before enabling any boost.
+                // Verify every newly requested path before changing any active configuration.
                 for (int i = 0; i < combatSessions.Length; i++)
                     if (combatSessions[i] == null)
                 {
+                    if (pref.Combat.Config(i, pref.CombatMultiplier, pref.CombatEnabled) == 1)
+                        continue;
                     if (!allowAttach)
                         return false;
-                    combatSessions[i] = CombatSession.Attach(combatTemplate, i);
+                    combatSessions[i] = CombatSession.Attach(combatTemplate, i, session);
+                    observedCombat[i] = false;
                     writtenCombat[i] = null;
                     Log("Verified combat site: " + CombatSession.Names[i] + ".");
                 }
                 for (int i = 0; i < combatSessions.Length; i++)
-                    if (writtenCombat[i] != values[i])
                 {
-                    combatSessions[i].SetConfig(values[i]);
-                    writtenCombat[i] = values[i];
+                    uint value = pref.Combat.Config(i, pref.CombatMultiplier, pref.CombatEnabled);
+                    if (combatSessions[i] != null && writtenCombat[i] != value)
+                    {
+                        combatSessions[i].SetConfig(value);
+                        writtenCombat[i] = value;
+                        Log("Combat: " + CombatSession.Names[i] + " · " + value + "×");
+                    }
                 }
                 combatError = "";
+                combatPollAfter = 0;
                 return true;
             }
             catch (Exception e)
@@ -924,7 +940,7 @@ namespace DudeForge
             SyncCash();
             bool ok = SendCash(true);
             Changed();
-            Notify(ok ? "Cash multiplier applied." : "Cash hook unavailable. See diagnostics.");
+            Notify(ok ? "Cash multiplier saved; applies to the next battle cash credit." : "Cash hook unavailable. See diagnostics.");
         }
 
         bool SendCash(bool allowAttach)
@@ -937,7 +953,8 @@ namespace DudeForge
                 {
                     cashSession = CashSession.Attach(cashTemplate);
                     writtenCash = null;
-                    Log("Battle cash hook verified and attached.");
+                    reportedCashCredits = 0;
+                    Log("Battle wallet-credit hook verified and attached. Waiting for a cash award.");
                 }
                 if (cashSession == null)
                     return false;
@@ -1127,35 +1144,65 @@ namespace DudeForge
             F<CheckBox>(main, "Performance").IsChecked = pref.Performance;
             F<CheckBox>(main, "CombatEnabled").IsChecked = pref.CombatEnabled;
             syncing = false;
-            F<TextBlock>(main, "DamageSummary").Text = (pref.CombatEnabled ? pref.Damage : 1) + "×";
-            F<TextBlock>(main, "DefenseSummary").Text = (pref.CombatEnabled ? pref.Durability : 1) + "×";
-            F<TextBlock>(main, "SpeedSummary").Text = (pref.CombatEnabled ? pref.AttackSpeed : 1) + "×";
-            F<TextBlock>(main, "HealSummary").Text = (pref.CombatEnabled ? pref.Healing : 1) + "×";
-            string combatStatus = live && combatError != "" ? "Combat hook error · diagnostics" : !pref.CombatEnabled ? "Disabled · normal stats" : !live ? "Ready · applies on stat refresh" : "Waiting for stat refresh";
-            if (live && combatError == "" && pref.CombatEnabled && combatSessions[0] != null)
-                try
+            F<TextBlock>(main, "CombatMultiplierValue").Text = pref.CombatMultiplier + "×";
+            int activePaths = pref.Combat.ActivePathCount(pref.CombatMultiplier, pref.CombatEnabled);
+            int customCount = pref.Combat.CustomCount();
+            string combatStatus = live && combatError != "" ? "Combat hook error · diagnostics" :
+                activePaths == 0 ? "Normal combat stats · 1×" :
+                !live ? "Ready · applies on stat refresh" :
+                combatPending ? "Applying multiplier…" : "Waiting for stat refresh";
+            if (live && combatError == "" && activePaths > 0 && !combatPending)
             {
-                uint hits = 0;
-                for (int i = 0; i < 4; i++)
-                    if (combatSessions[i] != null)
-                        hits += combatSessions[i].Status();
-                if (hits > 0)
-                    combatStatus = "Stat boosts observed · " + hits + " updates";
+                if (clock.Elapsed.TotalSeconds >= combatPollAfter)
+                {
+                    combatPollAfter = clock.Elapsed.TotalSeconds + 1;
+                    try
+                    {
+                        ulong hits = 0;
+                        int seen = 0;
+                        for (int i = 0; i < combatSessions.Length; i++)
+                        {
+                            if (combatSessions[i] == null || pref.Combat.Config(i, pref.CombatMultiplier, pref.CombatEnabled) == 1)
+                                continue;
+                            uint count = combatSessions[i].Status();
+                            hits += count;
+                            if (count > 0)
+                            {
+                                seen++;
+                                if (!observedCombat[i])
+                                {
+                                    observedCombat[i] = true;
+                                    Log("Boost observed: " + CombatSession.Names[i] + ".");
+                                }
+                            }
+                        }
+                        combatObservation = hits > 0 ? "Boost activity · " + seen + "/" +
+                            activePaths + " active paths · " + hits + " cumulative updates" : "Waiting for stat refresh";
+                    }
+                    catch (Exception ex)
+                    {
+                        combatError = ex.Message;
+                        Log("Combat status: " + ex.Message);
+                    }
+                }
+                combatStatus = combatError != "" ? "Combat hook error · diagnostics" : combatObservation;
             }
-            catch (Exception ex)
-            {
-                combatError = ex.Message;
-                Log("Combat status: " + ex.Message);
-            }
-            F<TextBlock>(main, "CombatStatus").Text = combatStatus;
+            F<TextBlock>(main, "CombatStatus").Text = combatStatus + (customCount > 0 ? " · " + customCount + " custom" : "");
             F<TextBlock>(main, "CashMultiplier").Text = (pref.CashEnabled ? pref.CashMultiplier : 1) + "×";
-            string cashStatus = live && cashError != "" ? "Cash hook error · diagnostics" : !pref.CashEnabled ? "Disabled · normal earnings" : !live ? "Waiting for game" : cashSession == null ? "Cash hook not attached" : "Battle cash multiplier active";
+            string cashStatus = live && cashError != "" ? "Cash hook error · diagnostics" : !pref.CashEnabled ? "Disabled · normal earnings" : !live ? "Waiting for game" : cashSession == null ? "Cash hook not attached" : "Attached · waiting for next wallet credit";
             if (cashSession != null && cashSession.Alive && cashError == "")
                 try
             {
                 double[] award = cashSession.Status();
-                if (award[0] > 0)
-                    cashStatus += " · last: " + award[1].ToString("0.##") + " → " + award[2].ToString("0.##");
+                if (award[0] > reportedCashCredits)
+                {
+                    reportedCashCredits = award[0];
+                    Log("Cash credit #" + award[0].ToString("0") + ": " + award[1].ToString("0.##")
+                        + " → " + award[2].ToString("0.##") + " (" + award[3].ToString("0") + "×).");
+                }
+                if (pref.CashEnabled && award[0] > 0 && award[3] == pref.CashMultiplier)
+                    cashStatus = "Wallet credit: " + award[1].ToString("0.##") + " → " + award[2].ToString("0.##")
+                        + " · " + award[0].ToString("0") + " awards";
             }
             catch (Exception e)
             {
@@ -1225,6 +1272,11 @@ namespace DudeForge
                 writtenConfig = null;
                 lastError = "";
                 Log("Game exited. Memory modification removed.");
+            }
+            if (combatPending && clock.Elapsed.TotalSeconds >= combatApplyAfter)
+            {
+                combatPending = false;
+                SendCombat(true);
             }
             if (!pref.Performance && pref.Mode == 2 && pref.Enabled && clock.Elapsed.TotalSeconds >= nextRoll)
             {

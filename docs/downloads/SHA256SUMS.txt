@@ -1,1 +1,1 @@
-0d3c2dba99c9946d8533f578e632fcc502c8ec26e1ed1fee9a85a49fb1978983  DudeForge-0.4.0-beta.zip
+fcea0d59595fa69ed35621acb1aa607b4d521e4c2fa9365abd10cb00be67c2f8  DudeForge-0.6.0-beta.zip

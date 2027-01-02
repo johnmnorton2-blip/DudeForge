@@ -51,7 +51,7 @@
                         Content="Recruitment"
                         IsChecked="True"
                         Margin="0,0,0,7"/>
-                    <RadioButton x:Name="NavCombat" GroupName="Pages" Content="Combat power" Margin="0,0,0,7"/>
+                    <RadioButton x:Name="NavCombat" GroupName="Pages" Content="Individual stats" Margin="0,0,0,7"/>
                     <RadioButton x:Name="NavCash" GroupName="Pages" Content="Cash earnings" Margin="0,0,0,7"/>
                     <RadioButton x:Name="NavAppearance" GroupName="Pages" Content="Appearance" Margin="0,0,0,7"/>
                     <RadioButton x:Name="NavGeneral" GroupName="Pages" Content="General" Margin="0,0,0,7"/>
@@ -132,63 +132,650 @@
                                     Style="{StaticResource Primary}"/>
                             </StackPanel>
                         </ScrollViewer>
-                        <ScrollViewer x:Name="CombatPage" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                        <Grid x:Name="CombatPage" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
                             <StackPanel>
-                                <TextBlock
-                                    Text="Combat power"
-                                    Foreground="{DynamicResource Accent}"
-                                    FontWeight="SemiBold"
-                                    FontSize="19"
-                                    Margin="0,0,0,13"/>
-                                <TextBlock
-                                    Text="Friendly combatants only. Values apply when the game refreshes their combat stats; start a new battle to test."
-                                    Style="{StaticResource MutedText}"
-                                    TextWrapping="Wrap"
-                                    Margin="0,0,0,12"/>
-                                <Grid Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="100"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Damage (1–1000×)" VerticalAlignment="Center"/>
-                                    <TextBox x:Name="DamageValue" Grid.Column="1" Text="10"/>
-                                </Grid>
-                                <Grid Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="100"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Effective durability (1–1000×)" VerticalAlignment="Center"/>
-                                    <TextBox x:Name="DurabilityValue" Grid.Column="1" Text="5"/>
-                                </Grid>
-                                <Grid Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="100"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Attack speed (1–10×)" VerticalAlignment="Center"/>
-                                    <TextBox x:Name="SpeedValue" Grid.Column="1" Text="1"/>
-                                </Grid>
-                                <Grid Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="100"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Healing received (1–100×)" VerticalAlignment="Center"/>
-                                    <TextBox x:Name="HealingValue" Grid.Column="1" Text="1"/>
-                                </Grid>
-                                <TextBlock
-                                    Text="Durability increases toughness rather than displayed HP. High attack speed can increase projectiles and lag."
-                                    Style="{StaticResource MutedText}"
-                                    TextWrapping="Wrap"
-                                    Margin="0,0,0,12"/>
-                                <Button
-                                    x:Name="ApplyCombat"
-                                    Content="Enable and apply combat power"
-                                    Style="{StaticResource Primary}"/>
-                                <Button x:Name="Recommended" Content="Recommended performance preset" Margin="0,7,0,0"/>
+                                <TextBlock Text="Individual combat stats" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" FontSize="19" Margin="0,0,0,7"/>
+                                <TextBlock x:Name="CustomSummary" Text="31 controls · following master" Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
+                                <TextBlock Text="Check Override to set a stat independently. Uncheck to follow the master; extra DPS follows 1× by default. Changes apply on stat refresh." Style="{StaticResource MutedText}" Margin="0,0,0,8"/>
+                                <UniformGrid Columns="2" Margin="0,0,0,5">
+                                    <Button x:Name="FollowMaster" Content="Clear overrides" Margin="0,0,4,0"/>
+                                    <Button x:Name="ResetCombat" Content="Reset all to 1×" Margin="4,0,0,0"/>
+                                </UniformGrid>
                             </StackPanel>
-                        </ScrollViewer>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="Offense" Style="{StaticResource Section}" Margin="0,14,0,6"/>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Damage per hit">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Attack power" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride0" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider0" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue0" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Includes attack timing, displayed speed and baseline DPS calculation">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Attack speed" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride2" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider2" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue2" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Multiplies the calculated DPS value used by abilities, not ordinary hit damage. Additional to attack power and speed.">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Extra DPS ability scaling" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride32" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider32" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue32" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Extra-target chance; may exceed 100%">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Cleave" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride21" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider21" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue21" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Reduces the penalty on cleave damage">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Cleave damage down" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride8" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider8" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue8" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases critical-hit odds">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Crit chance" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride19" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider19" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue19" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases critical-hit damage">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Crit damage" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride20" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider20" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue20" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases piercing odds">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Piercing" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride7" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider7" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue7" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Reduces the chance to miss">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Miss chance" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride11" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider11" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue11" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="Defense" Style="{StaticResource Section}" Margin="0,14,0,6"/>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Template recalculation; start a fresh test run">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Max HP" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride31" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider31" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue31" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Reduces remaining incoming damage">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Toughness" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride1" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider1" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue1" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases block odds">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Block chance" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride16" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider16" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue16" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases evasion odds">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Evasion" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride14" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider14" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue14" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases deflection odds">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Deflection" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride15" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider15" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue15" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases avoidance odds">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Crit avoidance" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride9" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider9" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue9" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Reduces exposure to critical hits">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Crit exposure" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride22" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider22" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue22" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Reduces critical vulnerability">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Crit vulnerability" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride18" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider18" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue18" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Reduces general damage vulnerability; distinct visual-scale vulnerability is not mapped.">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Damage vulnerability (general)" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride17" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider17" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue17" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="Healing and recovery" Style="{StaticResource Section}" Margin="0,14,0,6"/>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases existing lifesteal">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Lifesteal" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride24" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider24" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue24" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases existing regeneration">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Regeneration" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride23" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider23" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue23" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases incoming healing">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Healing received" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride3" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider3" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue3" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Reduces healing resistance">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Healing resistance" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride13" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider13" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue13" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Shortens knockout duration, minimum one round if positive">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Knockout rounds" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride30" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider30" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue30" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="Mobility and crowd control" Style="{StaticResource Section}" Margin="0,14,0,6"/>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases movement speed">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Run speed" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride6" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider6" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue6" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases stun resistance">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Stun resistance" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride25" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider25" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue25" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases taunt resistance">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Taunt resistance" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride10" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider10" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue10" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases throw odds">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Throw chance" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride29" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider29" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue29" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases number of targets">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Throw targets" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride28" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider28" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue28" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases throw resistance">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Throw resistance" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride12" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider12" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue12" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases the cooldown against being thrown again">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Thrown cooldown" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride27" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider27" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue27" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6,0,8" ToolTip="Increases physical size, capped at 2×">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Size" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <CheckBox x:Name="StatOverride26" Grid.Column="1" Content="Override" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Slider x:Name="StatSlider26" Minimum="1" Maximum="2" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StatValue26" Grid.Column="1" Text="1×" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                    <TextBlock Text="Notes: size is capped at 2×. High speed, cleave and throwing can cause lag. Zero-valued bonuses generally stay zero. Penalties decrease as the multiplier increases. General vulnerability is not the separate visual-scale vulnerability field." Style="{StaticResource MutedText}" Margin="0,12,0,5"/>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
                         <ScrollViewer x:Name="CashPage" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                             <StackPanel>
                                 <TextBlock
@@ -206,7 +793,7 @@
                                     <TextBox x:Name="CashValue" Grid.Column="1" Text="10"/>
                                 </Grid>
                                 <TextBlock
-                                    Text="Choose a whole number between 1 and 1000. A 10× multiplier turns a 5-cash battle reward into 50. Shop prices and Dude Coins are unchanged."
+                                    Text="Choose a whole number between 1 and 1000. A 10× multiplier credits 50 cash for a 5-cash battle reward. Check the cash balance after the reward is collected; the reward screen may still show the base amount. Shop prices and Dude Coins are unchanged."
                                     Style="{StaticResource MutedText}"
                                     TextWrapping="Wrap"
                                     Margin="0,0,0,15"/>

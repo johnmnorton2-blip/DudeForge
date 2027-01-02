@@ -5,7 +5,7 @@
     typeof config.repository === "string" &&
     /^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+\/?$/.test(config.repository)
       ? config.repository.replace(/\/$/, "")
-      : "";
+      : "https://github.com/johnmnorton2-blip/DudeForge";
   const coffee =
     typeof config.coffee === "string" &&
     /^https:\/\/(?:www\.)?buymeacoffee\.com\/[A-Za-z0-9_-]+\/?$/.test(config.coffee)
@@ -25,7 +25,7 @@
   activate("ideas", repo && repo + "/issues/new/choose");
   activate("coffee", coffee);
   document.getElementById("link-status").textContent =
-    repo && coffee
+    coffee
       ? "Voluntary support. Downloads remain free."
-      : "Unconfigured support or repository links remain inactive.";
+      : "Downloads are free. Coffee support will activate when configured.";
 })();

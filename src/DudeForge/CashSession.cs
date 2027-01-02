@@ -10,17 +10,20 @@ namespace DudeForge
     {
         // Supported game build and hook locations
         public const string ExpectedHash = "817e0b069e197083a624a6f4998d0ee15c1c0b8f43a304eef125ca17e668578d";
-        public const int Magic = 0x46444341, CallRva = 0xedaee, DispatchRva = 0x1638260;
+        public const int Magic = 0x46444342, CallRva = 0x14fbf1f, AddRva = 0xcd210;
+        private const int LegacyCallRva = 0xedaee;
+        private static readonly byte[] LegacyOriginal = { 0xe8, 0x6d, 0xa7, 0x54, 0x01 };
         private static readonly byte[] Original =
         {
-            0xe8, 0x6d, 0xa7, 0x54, 0x01
+            0xe8, 0xec, 0x12, 0xbd, 0xfe
         };
-        // Context includes the five byte call and the adjacent argument setup/result check.
+        // Verified argument setup and wallet-add call in gml_Object_o_gameplay_Step_0.
+        // The earlier hook was on a relic-specific bonus callback, not the normal award.
         private static readonly byte[] Context =
         {
-            0x44, 0x24, 0x20, 0x44, 0x8b, 0xcb, 0x4c, 0x8d, 0x44, 0x24, 0x30, 0x49, 0x8b, 0xd4, 0x49,
-            0x8b, 0xce, 0xe8, 0x6d, 0xa7, 0x54, 0x01, 0x48, 0x8d, 0x4d, 0xb0, 0x48, 0x3b, 0xc1, 0x74,
-            0x2d
+            0x97, 0x13, 0x00, 0x48, 0x8d, 0x95, 0xd0, 0x00, 0x00, 0x00, 0x48, 0x8b, 0x8d, 0x00,
+            0x01, 0x00, 0x00, 0xe8, 0xec, 0x12, 0xbd, 0xfe, 0x8b, 0xce, 0xe8, 0xc5, 0x96, 0x13,
+            0x00, 0xc7, 0x45
         };
         // Session state
         private IntPtr handle = IntPtr.Zero;
@@ -141,12 +144,12 @@ namespace DudeForge
 
         static byte[] MakeCode(byte[] template, long remote, long module)
         {
-            if (template.Length != 192 || BitConverter.ToUInt64(template, 176) != 0x1111111111111111UL
-                || BitConverter.ToUInt64(template, 184) != 0x2222222222222222UL)
+            if (template.Length != 336 || BitConverter.ToUInt64(template, 320) != 0x1111111111111111UL
+                || BitConverter.ToUInt64(template, 328) != 0x2222222222222222UL)
                 throw new InvalidOperationException("Cash hook template is missing or invalid.");
             byte[] b = (byte[])template.Clone();
-            Put64(b, 176, remote + 4096);
-            Put64(b, 184, module + DispatchRva);
+            Put64(b, 320, remote + 4096);
+            Put64(b, 328, module + AddRva);
             return b;
         }
 
@@ -233,6 +236,9 @@ namespace DudeForge
                 s.handle = OpenProcess(0x0800 | 0x0400 | 0x0008 | 0x0010 | 0x0020, false, s.proc.Id);
                 if (s.handle == IntPtr.Zero)
                     throw Win("Could not open game process");
+                // Do not run the old relic hook alongside the replacement.
+                if (!Same(s.Read(s.image + LegacyCallRva, 5), LegacyOriginal))
+                    throw new InvalidOperationException("An old cash hook is still installed. Close and restart the game before using this release.");
                 byte[] full = s.Read(s.site - 17, Context.Length);
                 if (!Same(Slice(full, 0, 17), Slice(Context, 0, 17)) || !Same(Slice(full, 22, 9), Slice(Context, 22, 9)))
                     throw new InvalidOperationException("Cash reward code context differs. No changes made.");
@@ -306,7 +312,7 @@ namespace DudeForge
                 throw new InvalidOperationException("Cash hook control marker missing.");
             return new double[]
             {
-                BitConverter.ToUInt32(b, 8), BitConverter.ToDouble(b, 16), BitConverter.ToDouble(b, 24)
+                BitConverter.ToUInt32(b, 8), BitConverter.ToDouble(b, 16), BitConverter.ToDouble(b, 24), BitConverter.ToUInt32(b, 12)
             };
         }
 

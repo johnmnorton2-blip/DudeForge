@@ -104,40 +104,29 @@
                                     Content="Enabled"
                                     VerticalAlignment="Center"/>
                             </Grid>
-                            <UniformGrid Columns="4" Margin="0,9,0,8">
-                                <StackPanel>
-                                    <TextBlock Text="Damage" Style="{StaticResource MutedText}"/>
-                                    <TextBlock
-                                        x:Name="DamageSummary"
-                                        Text="10×"
-                                        FontSize="24"
-                                        Foreground="{DynamicResource Accent}"/>
-                                </StackPanel>
-                                <StackPanel>
-                                    <TextBlock Text="Durability" Style="{StaticResource MutedText}"/>
-                                    <TextBlock
-                                        x:Name="DefenseSummary"
-                                        Text="5×"
-                                        FontSize="24"
-                                        Foreground="{DynamicResource Accent}"/>
-                                </StackPanel>
-                                <StackPanel>
-                                    <TextBlock Text="Speed" Style="{StaticResource MutedText}"/>
-                                    <TextBlock
-                                        x:Name="SpeedSummary"
-                                        Text="1×"
-                                        FontSize="24"
-                                        Foreground="{DynamicResource Accent}"/>
-                                </StackPanel>
-                                <StackPanel>
-                                    <TextBlock Text="Healing" Style="{StaticResource MutedText}"/>
-                                    <TextBlock
-                                        x:Name="HealSummary"
-                                        Text="1×"
-                                        FontSize="24"
-                                        Foreground="{DynamicResource Accent}"/>
-                                </StackPanel>
-                            </UniformGrid>
+                            <Grid Margin="0,4,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="CombatMultiplierValue" Text="1×"
+                                    FontSize="42" FontWeight="Light" Foreground="{DynamicResource Accent}"/>
+                                <TextBlock Grid.Column="1" Text="Master multiplier"
+                                    Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Slider x:Name="CombatMultiplierSlider" Minimum="1" Maximum="10"
+                                Value="1" TickFrequency="1" IsSnapToTickEnabled="True"
+                                SmallChange="1" LargeChange="1"
+                                ToolTip="Boost inherited friendly combat stats. Individual overrides take priority; high settings may increase lag."/>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="1×  Base" Style="{StaticResource MutedText}"/>
+                                <TextBlock Grid.Column="1" Text="10×" HorizontalAlignment="Right"
+                                    Style="{StaticResource MutedText}"/>
+                            </Grid>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -148,7 +137,7 @@
                                     Content="Performance mode"
                                     VerticalAlignment="Center"
                                     ToolTip="Limit standard recruitment to one dude per press"/>
-                                <Button x:Name="CombatSettings" Grid.Column="1" Content="Customize"/>
+                                <Button x:Name="CombatSettings" Grid.Column="1" Content="Individual stats"/>
                             </Grid>
                             <TextBlock
                                 x:Name="CombatStatus"
@@ -296,7 +285,7 @@
                     Grid.Row="1"
                     Grid.ColumnSpan="2"
                     Margin="0,7,12,0"
-                    Text="v0.4.0  ·  Offline single-player"
+                    Text="v0.6.0  ·  Offline single-player"
                     Style="{StaticResource MutedText}"/>
                 <Thumb
                     x:Name="ResizeMain"

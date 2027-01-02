@@ -24,6 +24,7 @@ try {
         (Join-Path $PSScriptRoot 'HookSession.cs'),
         (Join-Path $PSScriptRoot 'CashSession.cs'),
         (Join-Path $PSScriptRoot 'CombatSession.cs'),
+        (Join-Path $PSScriptRoot 'CombatProfile.cs'),
         (Join-Path $PSScriptRoot 'DudeForge.cs')
     ) -ReferencedAssemblies $refs -ErrorAction Stop
 
